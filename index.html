@@ -2284,14 +2284,14 @@ function selectFmt(f){
 }
 
 function getMonthTx(){
-  // Match transactions that have a date string containing the month name
-  // Also include all if date is 'আজ', 'গতকাল' etc for current month
-  const bn = MONTHS_BN[expMonth];
-  const isCurrentMonth = (expMonth===currentMonth && expYear===currentYear);
   return state.transactions.filter(t=>{
-    if(t.date.includes(bn)) return true;
-    if(isCurrentMonth && (t.date.includes('আজ')||t.date.includes('গতকাল')||t.date.includes('এইমাত্র')||t.date.includes('দিন আগে'))) return true;
+    // monthYear দিয়ে match করো (সবচেয়ে reliable)
     if(t.monthYear && t.monthYear===`${expYear}-${expMonth}`) return true;
+    // আজ/গতকাল — current month হলে include করো
+    const isCurrentMonth=(expMonth===currentMonth && expYear===currentYear);
+    if(isCurrentMonth && (t.date.includes('আজ')||t.date.includes('গতকাল')||t.date.includes('এইমাত্র'))) return true;
+    // month নাম দিয়ে match
+    if(t.date.includes(MONTHS_BN[expMonth])) return true;
     return false;
   });
 }
@@ -2371,9 +2371,10 @@ let _invoiceTxs = [];
 
 async function openInvoicePreview(txs){
   // ── Only show EXPENSE entries in invoice ──
-  const incomeTxs  = txs.filter(t=>t.type==='income');
-  txs = txs.filter(t=>t.type!=='income');
-  _invoiceTxs = txs;
+ const allMonthTxs = getMonthTx(); // সব transaction নতুন করে নাও
+const incomeTxs = allMonthTxs.filter(t=>t.type==='income');
+txs = allMonthTxs.filter(t=>t.type!=='income');
+_invoiceTxs = [...txs]; // শুধু expense save হবে PDF-এর জন্য
   // ensure Bengali font is loaded before rendering
   try { await document.fonts.load('700 14px "Noto Sans Bengali"'); } catch(e){}
   try { await document.fonts.load('400 14px "Plus Jakarta Sans"'); } catch(e){}
@@ -2504,8 +2505,9 @@ function closePdfPreview(){
 function downloadInvoicePDF(){
   let txs = _invoiceTxs;
   // ── Only expense entries in the invoice ──
-  const incomeTxs = txs.filter(t=>t.type==='income');
-  txs = txs.filter(t=>t.type!=='income');
+ const allMonthTxs = getMonthTx();
+const incomeTxs = allMonthTxs.filter(t=>t.type==='income');
+let txs = allMonthTxs.filter(t=>t.type!=='income');
   const monthName  = MONTHS_BN[expMonth]+' '+expYear;
   const total      = txs.reduce((s,t)=>s+t.amount,0);
   const totalInc   = incomeTxs.reduce((s,t)=>s+t.amount,0);
