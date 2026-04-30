@@ -12,7 +12,9 @@
 <link rel="manifest" id="pwa-manifest" />
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" />
+<meta name="google" content="notranslate" />
+<meta http-equiv="Content-Language" content="bn" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" />
 <title>খরচ ট্র্যাকার</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -409,6 +411,18 @@ input,select,textarea{font-size:16px !important} /* Prevent iOS zoom */
 /* ── DARK MODE EXTRAS ── */
 .dark .health-score-card{background:linear-gradient(135deg,#000,#0f0f2e)}
 .dark .ai-advisor-card{background:linear-gradient(135deg,#000,#0d0d20)}
+/* ── NOTES & DEBT ── */
+.note-card{background:var(--card);border-radius:var(--rs);padding:14px 16px;border:1px solid var(--border);margin-bottom:10px;box-shadow:0 2px 8px rgba(91,33,182,.05)}
+.note-card.urgent{border-left:4px solid #ef4444;background:#fff5f5}
+.note-card.normal{border-left:4px solid #f59e0b;background:#fffbeb}
+.note-card.info{border-left:4px solid #06b6d4;background:#ecfeff}
+.note-title{font-weight:700;font-size:14px;margin-bottom:4px}
+.note-body{font-size:13px;color:var(--text);line-height:1.6;margin-bottom:6px}
+.note-meta{font-size:11px;color:var(--soft)}
+.debt-card{background:var(--card);border-radius:var(--rs);padding:14px 16px;border:1px solid var(--border);margin-bottom:10px;box-shadow:0 2px 8px rgba(91,33,182,.05);display:flex;align-items:flex-start;gap:12px}
+.debt-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff;flex-shrink:0;font-family:'Syne',sans-serif}
+.debt-prog{height:6px;background:var(--border);border-radius:999px;overflow:hidden;margin-top:8px}
+.debt-prog-fill{height:100%;border-radius:999px;transition:width .6s}
 </style>
 </head>
 <body>
@@ -713,11 +727,51 @@ input,select,textarea{font-size:16px !important} /* Prevent iOS zoom */
     <div class="spacer"></div>
   </div>
 
+  <!-- NOTES & DEBT PAGE -->
+  <div class="page" id="pg-notes">
+    <div class="hdr" style="padding-bottom:32px">
+      <div class="hdr-top">
+        <div class="greet">ট্র্যাকার<strong>নোট ও পাওনা</strong></div>
+        <span style="font-size:28px">📋</span>
+      </div>
+    </div>
+    <!-- ইমারজেন্সি নোট -->
+    <div class="sec" style="margin-top:-10px">
+      <div class="sec-hdr">
+        <div class="sec-ttl">ইমারজেন্সি নোট 📝</div>
+        <button class="see-all" onclick="openNoteModal()">+ নতুন</button>
+      </div>
+      <div id="notes-list"><div style="padding:18px;text-align:center;color:var(--soft);font-size:13px;background:var(--card);border-radius:var(--r);border:2px dashed var(--border)">কোনো নোট নেই — + বাটন চেপে যোগ করুন</div></div>
+    </div>
+    <!-- পাওনা / ধার -->
+    <div class="sec" style="margin-top:24px">
+      <div class="sec-hdr">
+        <div class="sec-ttl">পাওনা / ধার 💸</div>
+        <button class="see-all" onclick="openDebtModal()">+ নতুন</button>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:12px">
+        <div style="flex:1;background:#fee2e2;border-radius:14px;padding:14px;text-align:center;border:1px solid #fca5a5">
+          <div style="font-size:10px;color:#7f1d1d;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">💸 আমি দিয়েছি</div>
+          <div id="debt-gave-total" style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#dc2626">৳০</div>
+          <div style="font-size:10px;color:#ef4444;margin-top:2px">বাকি পাওনা</div>
+        </div>
+        <div style="flex:1;background:#d1fae5;border-radius:14px;padding:14px;text-align:center;border:1px solid #6ee7b7">
+          <div style="font-size:10px;color:#065f46;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">🤲 আমি নিয়েছি</div>
+          <div id="debt-took-total" style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#059669">৳০</div>
+          <div style="font-size:10px;color:#10b981;margin-top:2px">বাকি দেনা</div>
+        </div>
+      </div>
+      <div id="debts-list"><div style="padding:18px;text-align:center;color:var(--soft);font-size:13px;background:var(--card);border-radius:var(--r);border:2px dashed var(--border)">কোনো পাওনা/ধার নেই — + বাটন চেপে যোগ করুন</div></div>
+    </div>
+    <div class="spacer"></div>
+  </div>
+
   <button class="fab" id="fab" onclick="openAddModal()">+</button>
   <nav class="bnav">
     <button class="nav-it active" onclick="goPage('home')" id="nav-home"><span class="nav-ico">🏠</span><span class="nav-lbl">হোম</span></button>
     <button class="nav-it" onclick="goPage('budget')" id="nav-budget"><span class="nav-ico">💳</span><span class="nav-lbl">বাজেট</span></button>
     <button class="nav-it" onclick="goPage('transactions')" id="nav-transactions"><span class="nav-ico">📋</span><span class="nav-lbl">রেকর্ড</span></button>
+    <button class="nav-it" onclick="goPage('notes')" id="nav-notes"><span class="nav-ico">📝</span><span class="nav-lbl">নোট</span></button>
     <button class="nav-it" onclick="goPage('insights')" id="nav-insights"><span class="nav-ico">✨</span><span class="nav-lbl">ইনসাইট</span></button>
     <button class="nav-it" onclick="goPage('profile')" id="nav-profile"><span class="nav-ico">👤</span><span class="nav-lbl">প্রোফাইল</span></button>
   </nav>
@@ -1152,6 +1206,56 @@ input,select,textarea{font-size:16px !important} /* Prevent iOS zoom */
     <div class="fgrp"><label class="flbl">ইমোজি</label><input class="finp" id="inp-bill-emoji" type="text" placeholder="💡" maxlength="2" style="font-size:24px;text-align:center"/></div>
     <button class="sub-btn" onclick="saveBill()">✓ রিমাইন্ডার সংরক্ষণ করুন</button>
     <button class="sub-btn" style="background:var(--border);color:var(--text);margin-top:8px" onclick="closeModal('bill-modal')">বাতিল</button>
+  </div>
+</div>
+
+<!-- NOTE MODAL -->
+<div class="overlay" id="note-modal" style="display:none" onclick="closeIfOutside(event,'note-modal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-ttl" id="note-modal-ttl">📝 নতুন নোট</div>
+    <input type="hidden" id="inp-note-id"/>
+    <div class="fgrp">
+      <label class="flbl">ধরন</label>
+      <div style="display:flex;gap:8px">
+        <button id="ntype-urgent" onclick="setNoteType('urgent')" style="flex:1;padding:10px;border-radius:12px;border:2px solid #ef4444;background:#fee2e2;color:#ef4444;font-size:13px;font-weight:700;cursor:pointer">🚨 জরুরি</button>
+        <button id="ntype-normal" onclick="setNoteType('normal')" style="flex:1;padding:10px;border-radius:12px;border:2px solid var(--border);background:var(--bg);color:var(--soft);font-size:13px;font-weight:700;cursor:pointer">📌 সাধারণ</button>
+        <button id="ntype-info" onclick="setNoteType('info')" style="flex:1;padding:10px;border-radius:12px;border:2px solid var(--border);background:var(--bg);color:var(--soft);font-size:13px;font-weight:700;cursor:pointer">💡 তথ্য</button>
+      </div>
+    </div>
+    <div class="fgrp"><label class="flbl">শিরোনাম</label><input class="finp" id="inp-note-title" type="text" placeholder="যেমন: ডাক্তারের appointment"/></div>
+    <div class="fgrp"><label class="flbl">বিবরণ</label><textarea class="finp" id="inp-note-body" rows="3" placeholder="বিস্তারিত লিখুন..." style="resize:none;line-height:1.6"></textarea></div>
+    <div class="fgrp">
+      <label class="flbl">Emergency Contact (ঐচ্ছিক)</label>
+      <div style="display:flex;gap:8px">
+        <input class="finp" id="inp-note-cname" type="text" placeholder="নাম" style="flex:1"/>
+        <input class="finp" id="inp-note-cphone" type="tel" placeholder="01XXXXXXXXX" style="flex:1"/>
+      </div>
+    </div>
+    <button class="sub-btn" onclick="saveNote()">💾 সংরক্ষণ করুন</button>
+    <button class="sub-btn" style="background:var(--border);color:var(--text);margin-top:8px" onclick="closeModal('note-modal')">বাতিল</button>
+  </div>
+</div>
+
+<!-- DEBT MODAL -->
+<div class="overlay" id="debt-modal" style="display:none" onclick="closeIfOutside(event,'debt-modal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-ttl" id="debt-modal-ttl">💸 পাওনা / ধার</div>
+    <input type="hidden" id="inp-debt-id"/>
+    <div class="fgrp">
+      <label class="flbl">ধরন</label>
+      <div style="display:flex;gap:10px">
+        <button id="dtype-gave" onclick="setDebtType('gave')" style="flex:1;padding:12px;border-radius:12px;border:2px solid #ef4444;background:#fee2e2;color:#ef4444;font-size:13px;font-weight:700;cursor:pointer">💸 আমি দিয়েছি</button>
+        <button id="dtype-took" onclick="setDebtType('took')" style="flex:1;padding:12px;border-radius:12px;border:2px solid var(--border);background:var(--bg);color:var(--soft);font-size:13px;font-weight:700;cursor:pointer">🤲 আমি নিয়েছি</button>
+      </div>
+    </div>
+    <div class="fgrp"><label class="flbl">কার সাথে?</label><input class="finp" id="inp-debt-person" type="text" placeholder="নাম লিখুন"/></div>
+    <div class="fgrp"><label class="flbl">মোট পরিমাণ (টাকা)</label><div class="amt-wrap"><span class="cur">৳</span><input class="finp" id="inp-debt-amount" type="number" placeholder="0" min="0"/></div></div>
+    <div class="fgrp"><label class="flbl">ইতোমধ্যে ফেরৎ হয়েছে (টাকা)</label><div class="amt-wrap"><span class="cur">৳</span><input class="finp" id="inp-debt-returned" type="number" placeholder="0" min="0"/></div></div>
+    <div class="fgrp"><label class="flbl">বিবরণ (ঐচ্ছিক)</label><input class="finp" id="inp-debt-note" type="text" placeholder="কেন দিলাম / নিলাম?"/></div>
+    <button class="sub-btn" onclick="saveDebt()">💾 সংরক্ষণ করুন</button>
+    <button class="sub-btn" style="background:var(--border);color:var(--text);margin-top:8px" onclick="closeModal('debt-modal')">বাতিল</button>
   </div>
 </div>
 
@@ -1620,6 +1724,7 @@ function renderPage(pg){
   else if(pg==='transactions'){txFilter='all';txSort='newest';renderTransactions();}
   else if(pg==='insights') renderInsights();
   else if(pg==='profile') renderProfile();
+  else if(pg==='notes'){renderNotes();renderDebts();}
 }
 
 // ── RENDER ───────────────────────────────────────────────────────────
@@ -2370,10 +2475,10 @@ async function doExport(){
 // ── INVOICE PDF ───────────────────────────────────────────────────────
 let _invoiceTxs = [];
 
-async function openInvoicePreview(txs){
-  // ── Only show EXPENSE entries in invoice ──
-  const incomeTxs  = txs.filter(t=>t.type==='income');
-  txs = txs.filter(t=>t.type!=='income');
+async function openInvoicePreview(allTxs){
+  // সঠিকভাবে income ও expense আলাদা করো
+  const incomeTxs = allTxs.filter(t=>t.type==='income');
+  const txs = allTxs.filter(t=>t.type!=='income');
   _invoiceTxs = txs;
   // ensure Bengali font is loaded before rendering
   try { await document.fonts.load('700 14px "Noto Sans Bengali"'); } catch(e){}
@@ -2503,10 +2608,10 @@ function closePdfPreview(){
 }
 
 function downloadInvoicePDF(){
-  let txs = _invoiceTxs;
-  // ── Only expense entries in the invoice ──
-  const incomeTxs = txs.filter(t=>t.type==='income');
-  txs = txs.filter(t=>t.type!=='income');
+  // সঠিকভাবে সব মাসের tx নাও
+  const allMonthTxs = getMonthTx();
+  const incomeTxs = allMonthTxs.filter(t=>t.type==='income');
+  const txs = allMonthTxs.filter(t=>t.type!=='income');
   const monthName  = MONTHS_BN[expMonth]+' '+expYear;
   const total      = txs.reduce((s,t)=>s+t.amount,0);
   const totalInc   = incomeTxs.reduce((s,t)=>s+t.amount,0);
@@ -2983,7 +3088,7 @@ let deferredInstallPrompt = null;
 (function registerSW(){
   if(!('serviceWorker' in navigator)) return;
 
-  const CACHE_NAME = 'khorch-v14';
+  const CACHE_NAME = 'khorch-v5';
   const FONT_CACHE = 'khorch-fonts-v1';
   const SHELL_PATH = location.pathname || '/';
 
@@ -3656,7 +3761,7 @@ function closeModal(id){document.getElementById(id).style.display='none';}
 function closeIfOutside(e,id){if(e.target.id===id)closeModal(id);}
 let toastTimer;
 function showToast(msg){const el=document.getElementById('toast');el.textContent=msg;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',2500);}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal('add-modal');closeModal('profile-modal');closeModal('budget-modal');closeModal('confirm-modal');closeModal('export-modal');closeModal('clear-modal');closeModal('add-budget-modal');closeModal('goal-modal');closeModal('add-cat-modal');closeModal('drive-modal');closeModal('backup-modal');closeModal('bill-modal');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal('add-modal');closeModal('profile-modal');closeModal('budget-modal');closeModal('confirm-modal');closeModal('export-modal');closeModal('clear-modal');closeModal('add-budget-modal');closeModal('goal-modal');closeModal('add-cat-modal');closeModal('drive-modal');closeModal('backup-modal');closeModal('bill-modal');closeModal('note-modal');closeModal('debt-modal');}});
 
 // ── BACKUP / RESTORE ─────────────────────────────────────────────────
 function openBackupModal(){
@@ -3711,7 +3816,245 @@ function importBackupData(){
   }
 }
 
-// ── INIT ─────────────────────────────────────────────────────────────
+// ════════════════════════════════════════
+// EMERGENCY NOTES
+// ════════════════════════════════════════
+var _noteType = 'urgent';
+
+function setNoteType(t) {
+  _noteType = t;
+  var cfg = {
+    urgent:{id:'ntype-urgent',border:'#ef4444',bg:'#fee2e2',color:'#ef4444'},
+    normal:{id:'ntype-normal',border:'#f59e0b',bg:'#fef3c7',color:'#92400e'},
+    info:  {id:'ntype-info',  border:'#06b6d4',bg:'#ecfeff',color:'#0891b2'}
+  };
+  ['urgent','normal','info'].forEach(function(k){
+    var btn=document.getElementById('ntype-'+k);
+    if(!btn) return;
+    var s=cfg[k];
+    if(k===t){btn.style.border='2px solid '+s.border;btn.style.background=s.bg;btn.style.color=s.color;}
+    else{btn.style.border='2px solid var(--border)';btn.style.background='var(--bg)';btn.style.color='var(--soft)';}
+  });
+}
+
+function openNoteModal(editId) {
+  if(!state.notes) state.notes=[];
+  _noteType='urgent';
+  document.getElementById('inp-note-id').value='';
+  document.getElementById('inp-note-title').value='';
+  document.getElementById('inp-note-body').value='';
+  document.getElementById('inp-note-cname').value='';
+  document.getElementById('inp-note-cphone').value='';
+  document.getElementById('note-modal-ttl').textContent='📝 নতুন নোট';
+  setNoteType('urgent');
+  if(editId){
+    var n=state.notes.find(function(x){return x.id==editId;});
+    if(n){
+      document.getElementById('inp-note-id').value=n.id;
+      document.getElementById('inp-note-title').value=n.title||'';
+      document.getElementById('inp-note-body').value=n.body||'';
+      document.getElementById('inp-note-cname').value=(n.contact&&n.contact.name)||'';
+      document.getElementById('inp-note-cphone').value=(n.contact&&n.contact.phone)||'';
+      _noteType=n.type||'urgent';
+      setNoteType(_noteType);
+      document.getElementById('note-modal-ttl').textContent='✏️ নোট সম্পাদনা';
+    }
+  }
+  document.getElementById('note-modal').style.display='flex';
+}
+
+function saveNote() {
+  if(!state.notes) state.notes=[];
+  var title  = document.getElementById('inp-note-title').value.trim();
+  var body   = document.getElementById('inp-note-body').value.trim();
+  var cname  = document.getElementById('inp-note-cname').value.trim();
+  var cphone = document.getElementById('inp-note-cphone').value.trim();
+  if(!title){showToast('⚠️ শিরোনাম দিন');return;}
+  var now=new Date();
+  var dateStr=now.toLocaleDateString('bn-BD')+' '+now.toLocaleTimeString('bn-BD',{hour:'2-digit',minute:'2-digit',hour12:true});
+  var editId=document.getElementById('inp-note-id').value;
+  var noteObj={title:title,body:body,type:_noteType,date:dateStr,contact:(cname||cphone)?{name:cname,phone:cphone}:null};
+  if(editId){
+    var idx=state.notes.findIndex(function(x){return String(x.id)===String(editId);});
+    if(idx>=0) state.notes[idx]=Object.assign({},state.notes[idx],noteObj);
+  } else {
+    state.notes.unshift(Object.assign({id:Date.now()},noteObj));
+  }
+  save();closeModal('note-modal');showToast('✅ নোট সংরক্ষিত!');renderNotes();
+}
+
+function deleteNote(id) {
+  if(!confirm('এই নোটটি মুছে ফেলবেন?')) return;
+  state.notes=(state.notes||[]).filter(function(x){return x.id!=id;});
+  save();renderNotes();showToast('🗑️ নোট মুছে গেছে');
+}
+
+function renderNotes() {
+  if(!state.notes) state.notes=[];
+  var el=document.getElementById('notes-list');
+  if(!el) return;
+  if(!state.notes.length){
+    el.innerHTML='<div style="padding:18px;text-align:center;color:var(--soft);font-size:13px;background:var(--card);border-radius:var(--r);border:2px dashed var(--border)">কোনো নোট নেই — + বাটন চেপে যোগ করুন</div>';
+    return;
+  }
+  var icons={urgent:'🚨',normal:'📌',info:'💡'};
+  var labels={urgent:'জরুরি',normal:'সাধারণ',info:'তথ্য'};
+  el.innerHTML=state.notes.map(function(n){
+    var contactHTML='';
+    if(n.contact&&n.contact.phone){
+      contactHTML='<a href="tel:'+n.contact.phone+'" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 14px;background:#d1fae5;border-radius:999px;font-size:12px;font-weight:700;color:#059669;text-decoration:none">📞 '+(n.contact.name?n.contact.name+' · ':'')+n.contact.phone+'</a>';
+    }
+    return '<div class="note-card '+n.type+'">'+
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start">'+
+        '<div class="note-title">'+(icons[n.type]||'📝')+' '+n.title+'</div>'+
+        '<div style="display:flex;gap:4px;flex-shrink:0;margin-left:8px">'+
+          '<button onclick="openNoteModal('+n.id+')" style="width:28px;height:28px;border-radius:50%;border:none;background:#ede9fe;color:var(--primary);font-size:12px;cursor:pointer">✏️</button>'+
+          '<button onclick="deleteNote('+n.id+')" style="width:28px;height:28px;border-radius:50%;border:none;background:#fee2e2;color:#ef4444;font-size:12px;cursor:pointer">🗑</button>'+
+        '</div>'+
+      '</div>'+
+      (n.body?'<div class="note-body">'+n.body+'</div>':'')+
+      contactHTML+
+      '<div class="note-meta" style="margin-top:6px">'+(labels[n.type]||'')+' · '+n.date+'</div>'+
+    '</div>';
+  }).join('');
+}
+
+// ════════════════════════════════════════
+// DEBT / LOAN TRACKER
+// ════════════════════════════════════════
+var _debtType = 'gave';
+
+function setDebtType(t) {
+  _debtType=t;
+  var gBtn=document.getElementById('dtype-gave');
+  var tBtn=document.getElementById('dtype-took');
+  if(!gBtn||!tBtn) return;
+  if(t==='gave'){
+    gBtn.style.cssText='flex:1;padding:12px;border-radius:12px;border:2px solid #ef4444;background:#fee2e2;color:#ef4444;font-size:13px;font-weight:700;cursor:pointer';
+    tBtn.style.cssText='flex:1;padding:12px;border-radius:12px;border:2px solid var(--border);background:var(--bg);color:var(--soft);font-size:13px;font-weight:700;cursor:pointer';
+  } else {
+    tBtn.style.cssText='flex:1;padding:12px;border-radius:12px;border:2px solid #10b981;background:#d1fae5;color:#10b981;font-size:13px;font-weight:700;cursor:pointer';
+    gBtn.style.cssText='flex:1;padding:12px;border-radius:12px;border:2px solid var(--border);background:var(--bg);color:var(--soft);font-size:13px;font-weight:700;cursor:pointer';
+  }
+}
+
+function openDebtModal(editId) {
+  if(!state.debts) state.debts=[];
+  _debtType='gave';
+  document.getElementById('inp-debt-id').value='';
+  document.getElementById('inp-debt-person').value='';
+  document.getElementById('inp-debt-amount').value='';
+  document.getElementById('inp-debt-returned').value='';
+  document.getElementById('inp-debt-note').value='';
+  document.getElementById('debt-modal-ttl').textContent='💸 পাওনা / ধার';
+  setDebtType('gave');
+  if(editId){
+    var d=state.debts.find(function(x){return x.id==editId;});
+    if(d){
+      document.getElementById('inp-debt-id').value=d.id;
+      document.getElementById('inp-debt-person').value=d.person||'';
+      document.getElementById('inp-debt-amount').value=d.amount||'';
+      document.getElementById('inp-debt-returned').value=d.returned||0;
+      document.getElementById('inp-debt-note').value=d.note||'';
+      _debtType=d.type||'gave';
+      setDebtType(_debtType);
+      document.getElementById('debt-modal-ttl').textContent='✏️ সম্পাদনা';
+    }
+  }
+  document.getElementById('debt-modal').style.display='flex';
+}
+
+function saveDebt() {
+  if(!state.debts) state.debts=[];
+  var person  =document.getElementById('inp-debt-person').value.trim();
+  var amount  =parseFloat(document.getElementById('inp-debt-amount').value)||0;
+  var returned=parseFloat(document.getElementById('inp-debt-returned').value)||0;
+  var note    =document.getElementById('inp-debt-note').value.trim();
+  if(!person){showToast('⚠️ নাম দিন');return;}
+  if(amount<=0){showToast('⚠️ পরিমাণ দিন');return;}
+  if(returned>amount){showToast('⚠️ ফেরৎ পরিমাণ মোটের বেশি হতে পারে না');return;}
+  var dateStr=new Date().toLocaleDateString('bn-BD');
+  var editId=document.getElementById('inp-debt-id').value;
+  var obj={type:_debtType,person:person,amount:amount,returned:returned,note:note};
+  if(editId){
+    var idx=state.debts.findIndex(function(x){return String(x.id)===String(editId);});
+    if(idx>=0) state.debts[idx]=Object.assign({},state.debts[idx],obj);
+  } else {
+    state.debts.unshift(Object.assign({id:Date.now(),date:dateStr},obj));
+  }
+  save();closeModal('debt-modal');showToast('✅ সংরক্ষিত!');renderDebts();
+}
+
+function addPartialReturn(id) {
+  var d=(state.debts||[]).find(function(x){return x.id==id;});
+  if(!d) return;
+  var remaining=d.amount-(d.returned||0);
+  var amtStr=prompt('কত টাকা ফেরৎ '+(d.type==='gave'?'পেলেন':'দিলেন')+'?\nবাকি আছে: ৳'+remaining);
+  if(!amtStr) return;
+  var amt=parseFloat(amtStr)||0;
+  if(amt<=0) return;
+  d.returned=Math.min((d.returned||0)+amt,d.amount);
+  save();renderDebts();
+  if(d.returned>=d.amount) showToast('🎉 সম্পূর্ণ ফেরৎ হয়েছে!');
+  else showToast('✅ ৳'+amt+' ফেরৎ যোগ হয়েছে');
+}
+
+function deleteDebt(id) {
+  if(!confirm('মুছে ফেলবেন?')) return;
+  state.debts=(state.debts||[]).filter(function(x){return x.id!=id;});
+  save();renderDebts();showToast('🗑️ মুছে গেছে');
+}
+
+function renderDebts() {
+  if(!state.debts) state.debts=[];
+  var el=document.getElementById('debts-list');
+  if(!el) return;
+  // Summary
+  var gaveRem=0,tookRem=0;
+  state.debts.forEach(function(d){
+    var rem=d.amount-(d.returned||0);
+    if(d.type==='gave') gaveRem+=rem; else tookRem+=rem;
+  });
+  var gtEl=document.getElementById('debt-gave-total');
+  var tkEl=document.getElementById('debt-took-total');
+  if(gtEl) gtEl.textContent=fmt(gaveRem);
+  if(tkEl) tkEl.textContent=fmt(tookRem);
+  if(!state.debts.length){
+    el.innerHTML='<div style="padding:18px;text-align:center;color:var(--soft);font-size:13px;background:var(--card);border-radius:var(--r);border:2px dashed var(--border)">কোনো পাওনা/ধার নেই — + বাটন চেপে যোগ করুন</div>';
+    return;
+  }
+  el.innerHTML=state.debts.map(function(d){
+    var remaining=d.amount-(d.returned||0);
+    var pct=Math.min(Math.round(((d.returned||0)/d.amount)*100),100);
+    var done=pct>=100;
+    var isGave=d.type==='gave';
+    var color=isGave?'#ef4444':'#10b981';
+    var initials=d.person.slice(0,2).toUpperCase();
+    return '<div class="debt-card" style="'+(done?'opacity:.65':'')+'">' +
+      '<div class="debt-avatar" style="background:'+(isGave?'#ef4444':'#10b981')+'">'+initials+'</div>'+
+      '<div style="flex:1">'+
+        '<div style="font-weight:700;font-size:14px">'+d.person+(done?' ✅':'')+'</div>'+
+        '<div style="font-size:12px;color:var(--soft);margin-top:2px">'+(isGave?'আমি দিয়েছি':'আমি নিয়েছি')+' · '+d.date+(d.note?' · '+d.note:'')+'</div>'+
+        '<div class="debt-prog"><div class="debt-prog-fill" style="width:'+pct+'%;background:'+color+'"></div></div>'+
+        '<div style="display:flex;justify-content:space-between;margin-top:4px">'+
+          '<span style="font-size:10px;color:var(--soft)">ফেরৎ: '+fmt(d.returned||0)+' / '+fmt(d.amount)+'</span>'+
+          '<span style="font-size:10px;font-weight:700;color:'+color+'">'+toBn(pct)+'%</span>'+
+        '</div>'+
+        (!done?'<div style="font-size:12px;margin-top:4px;color:'+color+';font-weight:600">বাকি: '+fmt(remaining)+'</div>':'')+
+      '</div>'+
+      '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">'+
+        '<div style="font-family:Syne,sans-serif;font-weight:800;font-size:15px;color:'+color+'">'+fmt(d.amount)+'</div>'+
+        '<div style="display:flex;gap:4px">'+
+          (!done?'<button onclick="addPartialReturn('+d.id+')" style="padding:4px 10px;border-radius:8px;border:none;background:#d1fae5;color:#059669;font-size:11px;font-weight:700;cursor:pointer">+ফেরৎ</button>':'')+
+          '<button onclick="openDebtModal('+d.id+')" style="width:28px;height:28px;border-radius:50%;border:none;background:#ede9fe;color:var(--primary);font-size:12px;cursor:pointer">✏️</button>'+
+          '<button onclick="deleteDebt('+d.id+')" style="width:28px;height:28px;border-radius:50%;border:none;background:#fee2e2;color:#ef4444;font-size:12px;cursor:pointer">🗑</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+
 (async function init(){
   try {
     loadFromStorage();
