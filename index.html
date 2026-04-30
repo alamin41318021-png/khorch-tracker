@@ -12,7 +12,8 @@
 <link rel="manifest" id="pwa-manifest" />
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" />
+<title>খরচ ট্র্যাকার</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -2284,14 +2285,14 @@ function selectFmt(f){
 }
 
 function getMonthTx(){
+  // Match transactions that have a date string containing the month name
+  // Also include all if date is 'আজ', 'গতকাল' etc for current month
+  const bn = MONTHS_BN[expMonth];
+  const isCurrentMonth = (expMonth===currentMonth && expYear===currentYear);
   return state.transactions.filter(t=>{
-    // monthYear দিয়ে match করো (সবচেয়ে reliable)
+    if(t.date.includes(bn)) return true;
+    if(isCurrentMonth && (t.date.includes('আজ')||t.date.includes('গতকাল')||t.date.includes('এইমাত্র')||t.date.includes('দিন আগে'))) return true;
     if(t.monthYear && t.monthYear===`${expYear}-${expMonth}`) return true;
-    // আজ/গতকাল — current month হলে include করো
-    const isCurrentMonth=(expMonth===currentMonth && expYear===currentYear);
-    if(isCurrentMonth && (t.date.includes('আজ')||t.date.includes('গতকাল')||t.date.includes('এইমাত্র'))) return true;
-    // month নাম দিয়ে match
-    if(t.date.includes(MONTHS_BN[expMonth])) return true;
     return false;
   });
 }
@@ -2371,10 +2372,9 @@ let _invoiceTxs = [];
 
 async function openInvoicePreview(txs){
   // ── Only show EXPENSE entries in invoice ──
- const allMonthTxs = getMonthTx(); // সব transaction নতুন করে নাও
-const incomeTxs = allMonthTxs.filter(t=>t.type==='income');
-txs = allMonthTxs.filter(t=>t.type!=='income');
-_invoiceTxs = [...txs]; // শুধু expense save হবে PDF-এর জন্য
+  const incomeTxs  = txs.filter(t=>t.type==='income');
+  txs = txs.filter(t=>t.type!=='income');
+  _invoiceTxs = txs;
   // ensure Bengali font is loaded before rendering
   try { await document.fonts.load('700 14px "Noto Sans Bengali"'); } catch(e){}
   try { await document.fonts.load('400 14px "Plus Jakarta Sans"'); } catch(e){}
@@ -2505,9 +2505,8 @@ function closePdfPreview(){
 function downloadInvoicePDF(){
   let txs = _invoiceTxs;
   // ── Only expense entries in the invoice ──
- const allMonthTxs = getMonthTx();
-const incomeTxs = allMonthTxs.filter(t=>t.type==='income');
-let txs = allMonthTxs.filter(t=>t.type!=='income');
+  const incomeTxs = txs.filter(t=>t.type==='income');
+  txs = txs.filter(t=>t.type!=='income');
   const monthName  = MONTHS_BN[expMonth]+' '+expYear;
   const total      = txs.reduce((s,t)=>s+t.amount,0);
   const totalInc   = incomeTxs.reduce((s,t)=>s+t.amount,0);
@@ -2984,7 +2983,7 @@ let deferredInstallPrompt = null;
 (function registerSW(){
   if(!('serviceWorker' in navigator)) return;
 
-  const CACHE_NAME = 'khorch-v14';
+  const CACHE_NAME = 'khorch-v5';
   const FONT_CACHE = 'khorch-fonts-v1';
   const SHELL_PATH = location.pathname || '/';
 
